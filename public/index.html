@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp API Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; background-color: #f4f4f9;}
+        .container { background: white; padding: 30px; border-radius: 10px; box-shadow: 0px 4px 10px rgba(0,0,0,0.1); display: inline-block; }
+        #qr-code { margin: 20px 0; display: none; }
+        .status { font-weight: bold; margin-top: 15px; color: #333; }
+        .success { color: #25D366; }
+        .error { color: #D32F2F; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>WhatsApp API Connection</h2>
+        <p>Scan the QR code below using your WhatsApp to connect.</p>
+        
+        <img id="qr-code" src="" alt="QR Code" />
+        
+        <div id="status-message" class="status">Initializing...</div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        const qrImage = document.getElementById('qr-code');
+        const statusMessage = document.getElementById('status-message');
+
+        socket.on('qr', (qrDataUrl) => {
+            qrImage.src = qrDataUrl;
+            qrImage.style.display = 'block';
+            statusMessage.innerText = 'Please scan the QR code.';
+            statusMessage.className = 'status';
+        });
+
+        socket.on('authenticated', () => {
+            statusMessage.innerText = 'Authentication successful! Loading...';
+            qrImage.style.display = 'none';
+        });
+
+        socket.on('ready', (msg) => {
+            statusMessage.innerText = msg;
+            statusMessage.className = 'status success';
+            qrImage.style.display = 'none';
+        });
+
+        socket.on('disconnected', (msg) => {
+            statusMessage.innerText = msg;
+            statusMessage.className = 'status error';
+        });
+    </script>
+</body>
+</html>
